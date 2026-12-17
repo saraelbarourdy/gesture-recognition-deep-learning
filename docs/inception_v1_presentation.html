@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Inception V1 for Hand Gesture Recognition - Technical Presentation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/black.css">
+  <style>
+    pre { background: #222; color: #fff; padding: 1em; border-radius: 6px; }
+    code { color: #ffd700; }
+    .reveal section img { max-height: 400px; }
+  </style>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+      <section>
+        <h1>Inception V1 (GoogLeNet)<br>for Hand Gesture Recognition</h1>
+        <h3>Technical Presentation</h3>
+        <p><small>Based on Inception_v1.ipynb</small></p>
+      </section>
+      <section>
+        <h2>1. Introduction</h2>
+        <ul>
+          <li>Goal: Classify hand gestures using deep learning</li>
+          <li>Dataset: <b>LeapGestRecog</b> (20,000 PNG images, 10 classes)</li>
+          <li>Model: <b>Inception V1 (GoogLeNet)</b> with transfer learning</li>
+        </ul>
+      </section>
+      <section>
+        <h2>2. Environment Setup</h2>
+        <ul>
+          <li>Google Colab + Google Drive for storage</li>
+          <li>Kaggle API for dataset download</li>
+        </ul>
+        <pre><code>from google.colab import drive
+drive.mount('/content/drive')
+</code></pre>
+      </section>
+      <section>
+        <h2>3. Data Download & Organization</h2>
+        <ul>
+          <li>Download dataset from Kaggle</li>
+          <li>Unzip and reorganize into class folders</li>
+        </ul>
+        <pre><code>!kaggle datasets download -d gti-upm/leapgestrecog -p /content/leap_gesture_data --unzip
+# Move images to fixed_data/{class}/
+</code></pre>
+      </section>
+      <section>
+        <h2>4. Data Preprocessing & Augmentation</h2>
+        <ul>
+          <li>Resize to 224x224</li>
+          <li>Random horizontal flip, rotation, color jitter</li>
+          <li>Train/test split: 80/20</li>
+        </ul>
+        <pre><code>train_transform = transforms.Compose([
+    transforms.Resize((224, 224)),
+    transforms.RandomHorizontalFlip(p=0.5),
+    transforms.RandomRotation(degrees=15),
+    transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2),
+    transforms.ToTensor(),
+    transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+])
+</code></pre>
+      </section>
+      <section>
+        <h2>5. Model: Inception V1 (GoogLeNet)</h2>
+        <ul>
+          <li>Load pretrained on ImageNet</li>
+          <li>Freeze all layers except final FC</li>
+          <li>Replace final layer for 10 classes</li>
+        </ul>
+        <pre><code>model = googlenet(weights=GoogLeNet_Weights.IMAGENET1K_V1)
+for param in model.parameters():
+    param.requires_grad = False
+model.fc = nn.Linear(1024, num_classes)
+</code></pre>
+      </section>
+      <section>
+        <h2>6. Training Loop & Metrics</h2>
+        <ul>
+          <li>Loss: CrossEntropy</li>
+          <li>Optimizer: Adam (only final FC)</li>
+          <li>Metrics: Accuracy, Loss (per epoch)</li>
+        </ul>
+        <pre><code>for epoch in range(epochs):
+    ...
+    train_acc = calculate_accuracy(model, train_loader)
+    val_acc = calculate_accuracy(model, test_loader)
+</code></pre>
+      </section>
+      <section>
+        <h2>7. Evaluation</h2>
+        <ul>
+          <li>Final test accuracy</li>
+          <li>Classification report: precision, recall, F1</li>
+          <li>Confusion matrix, ROC curves</li>
+        </ul>
+        <pre><code>print(classification_report(all_labels, all_preds, target_names=full_dataset.classes))
+# Confusion matrix and ROC curve visualizations
+</code></pre>
+      </section>
+      <section>
+        <h2>8. Results & Conclusion</h2>
+        <ul>
+          <li>High accuracy achieved with transfer learning</li>
+          <li>Data augmentation improved generalization</li>
+          <li>Confusion matrix and ROC curves show class-wise performance</li>
+        </ul>
+        <p><b>Inception V1 is effective for gesture recognition with limited data!</b></p>
+      </section>
+      <section>
+        <h2>References</h2>
+        <ul>
+          <li>PyTorch, torchvision, scikit-learn</li>
+          <li>Kaggle: LeapGestRecog dataset</li>
+          <li>Inception V1 (GoogLeNet) paper</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      slideNumber: true,
+      transition: 'slide',
+      plugins: []
+    });
+  </script>
+</body>
+</html>
